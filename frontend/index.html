@@ -1,0 +1,88 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light">
+  <title>AlmaRed | Logística de almacén</title>
+  <link rel="stylesheet" href="/style.css">
+  <script src="/app.js" defer></script>
+</head>
+<body>
+  <main id="loginScreen" class="login-wrap">
+    <form class="login-card" id="loginForm">
+      <div class="logo-mark">▦</div>
+      <p class="eyebrow">UTP · Redes de Computadoras</p>
+      <h1>AlmaRed</h1>
+      <p class="muted">Sistema de logística de almacén</p>
+      <label>Usuario<input id="loginUser" name="user" autocomplete="username" value="admin" required></label>
+      <label>Contraseña<input id="loginPass" name="password" type="password" autocomplete="current-password" required></label>
+      <button class="primary" type="submit">Ingresar al sistema</button>
+      <p class="hint">La contraseña inicial está en el archivo local <code>.secrets/admin_password</code>.</p>
+      <p class="message" id="loginMessage" role="alert"></p>
+    </form>
+  </main>
+
+  <div id="appScreen" class="hidden">
+    <header class="topbar">
+      <div class="topbar-inner"><div class="brand"><span class="brand-icon">▦</span><div><strong>AlmaRed</strong><small>Inventario y operaciones</small></div></div>
+      <div class="account"><span id="loggedUser">admin</span><button id="logoutBtn" class="ghost">Cerrar sesión</button></div></div>
+    </header>
+    <div class="layout">
+      <aside class="sidebar"><p class="sidebar-label">CONTROL DE ALMACÉN</p>
+        <button class="nav active" data-view="dashboard">▥ &nbsp; Resumen</button>
+        <button class="nav" data-view="products">▤ &nbsp; Productos</button>
+        <button class="nav" data-view="movements">⇄ &nbsp; Movimientos</button>
+        <button class="nav" data-view="alerts">⚑ &nbsp; Alertas</button>
+        <div class="side-note"><span class="dot"></span> Servicios en contenedores Docker</div>
+      </aside>
+      <div class="content">
+        <div class="content-head"><div><p class="eyebrow">LOGÍSTICA DE ALMACÉN</p><h2 id="pageTitle">Resumen general</h2></div><button id="refreshBtn" class="ghost">↻ Actualizar</button></div>
+        <p class="banner hidden" id="banner" role="status"></p>
+
+        <section id="dashboardView" class="view">
+          <div class="stats">
+            <article class="stat"><span>Productos registrados</span><strong id="statProducts">—</strong></article>
+            <article class="stat"><span>Unidades disponibles</span><strong id="statUnits">—</strong></article>
+            <article class="stat"><span>Alertas de stock</span><strong id="statAlerts">—</strong></article>
+            <article class="stat"><span>Movimientos realizados</span><strong id="statMoves">—</strong></article>
+          </div>
+          <div class="panel"><div class="panel-heading"><h3>Estado del inventario</h3><span class="muted">Existencias actuales</span></div><div class="table-wrap"><table><thead><tr><th>SKU</th><th>Producto</th><th>Existencias</th><th>Mínimo</th><th>Estado</th></tr></thead><tbody id="dashboardTable"></tbody></table></div></div>
+        </section>
+
+        <section id="productsView" class="view hidden">
+          <div class="panel"><div class="panel-heading"><h3>Productos</h3><button class="primary compact" id="newProductBtn">+ Nuevo producto</button></div>
+          <div class="table-wrap"><table><thead><tr><th>SKU</th><th>Nombre</th><th>Precio</th><th>Existencias</th><th>Stock mínimo</th><th>Estado</th><th>Acción</th></tr></thead><tbody id="productsTable"></tbody></table></div></div>
+          <form id="productForm" class="panel form-panel hidden"><div class="panel-heading"><h3>Registrar producto</h3></div>
+            <div class="form-grid">
+              <label>Código SKU<input name="sku" maxlength="40" required placeholder="ALM-004"></label>
+              <label>Nombre<input name="nombre" maxlength="120" required></label>
+              <label>Descripción<input name="descripcion" maxlength="500"></label>
+              <label>Precio (USD)<input name="precio" type="number" min="0" step="0.01" value="0" required></label>
+              <label>Existencias iniciales<input name="cantidad" type="number" min="0" step="1" value="0" required></label>
+              <label>Stock mínimo<input name="stock_minimo" type="number" min="0" step="1" value="5" required></label>
+            </div><div class="form-actions"><button type="submit" class="primary compact">Guardar producto</button><button type="button" class="ghost" id="cancelProduct">Cancelar</button></div>
+          </form>
+        </section>
+
+        <section id="movementsView" class="view hidden">
+          <form class="panel form-panel" id="movementForm"><div class="panel-heading"><h3>Registrar entrada o salida</h3></div>
+            <div class="form-grid"><label>Producto<select id="movementProduct" name="producto_id" required></select></label>
+            <label>Tipo de movimiento<select name="tipo"><option value="entrada">Entrada (sumar)</option><option value="salida">Salida (restar)</option></select></label>
+            <label>Cantidad<input name="cantidad" type="number" min="1" step="1" value="1" required></label>
+            <label>Observación<input name="observacion" maxlength="300" placeholder="Motivo del movimiento"></label></div>
+            <div class="form-actions"><button type="submit" class="primary compact">Registrar movimiento</button></div>
+          </form>
+          <div class="panel"><div class="panel-heading"><h3>Últimos movimientos</h3><span class="muted">Máximo 100 registros</span></div>
+          <div class="table-wrap"><table><thead><tr><th>Fecha</th><th>Producto</th><th>Tipo</th><th>Cantidad</th><th>Antes</th><th>Después</th><th>Usuario</th></tr></thead><tbody id="movementsTable"></tbody></table></div></div>
+        </section>
+
+        <section id="alertsView" class="view hidden"><div class="panel"><div class="panel-heading"><h3>Productos con stock bajo</h3><span class="muted">Existencia ≤ mínimo configurado</span></div>
+          <div class="table-wrap"><table><thead><tr><th>SKU</th><th>Producto</th><th>Disponible</th><th>Mínimo</th><th>Diferencia</th></tr></thead><tbody id="alertsTable"></tbody></table></div></div>
+        </section>
+        <footer>Proyecto semestral de Redes de Computadoras · Arquitectura frontend / API / MySQL · <span id="instanceInfo">API</span></footer>
+      </div>
+    </div>
+  </div>
+</body>
+</html>

@@ -1,0 +1,19 @@
+Port 22
+HostKey /hostkeys/ssh_host_ed25519_key
+PubkeyAuthentication yes
+PasswordAuthentication no
+KbdInteractiveAuthentication no
+PermitEmptyPasswords no
+PermitRootLogin no
+UsePAM no
+AllowUsers ops
+AuthorizedKeysFile .ssh/authorized_keys
+AllowAgentForwarding no
+AllowTcpForwarding yes
+PermitOpen ops-server:22
+X11Forwarding no
+PermitTunnel no
+GatewayPorts no
+ClientAliveInterval 60
+ClientAliveCountMax 2
+Subsystem sftp internal-sftp
