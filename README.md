@@ -1,7 +1,12 @@
 # AlmaRed — Sistema de Logística de Almacén
 
 **Universidad Tecnológica de Panamá · Redes de Computadoras (8410)**  
-**Proyecto semestral · Grupo de 5 integrantes**
+**Proyecto semestral
+Joseph Guerra
+Carlos Concepción
+Samuel Ojo
+Javier Forchiney
+Pablo Pimentel
 
 Aplicación web funcional para productos, entradas, salidas, existencias, reportes y alertas de stock mínimo. Se implementa con servicios independientes en Docker y un diseño de red basado en el Avance N.º 1 (`192.168.50.0/24`).
 
